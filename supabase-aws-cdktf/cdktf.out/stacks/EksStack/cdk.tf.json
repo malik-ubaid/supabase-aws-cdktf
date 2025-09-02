@@ -1,0 +1,796 @@
+{
+  "//": {
+    "metadata": {
+      "backend": "local",
+      "stackName": "EksStack",
+      "version": "0.21.0"
+    },
+    "outputs": {
+      "EksStack": {
+        "alb_controller_role_arn": "alb_controller_role_arn",
+        "cluster_autoscaler_role_arn": "cluster_autoscaler_role_arn",
+        "eks_cluster_arn": "eks_cluster_arn",
+        "eks_cluster_endpoint": "eks_cluster_endpoint",
+        "eks_cluster_name": "eks_cluster_name",
+        "eks_cluster_security_group_id": "eks_cluster_security_group_id",
+        "eks_cluster_version": "eks_cluster_version",
+        "external_secrets_role_arn": "external_secrets_role_arn",
+        "node_group_arns": "node_group_arns",
+        "node_group_names": "node_group_names",
+        "oidc_provider_arn": "oidc_provider_arn",
+        "oidc_provider_url": "oidc_provider_url"
+      }
+    }
+  },
+  "data": {
+    "aws_caller_identity": {
+      "current": {
+        "//": {
+          "metadata": {
+            "path": "EksStack/current",
+            "uniqueId": "current"
+          }
+        }
+      }
+    },
+    "aws_iam_policy_document": {
+      "alb_controller_assume_role": {
+        "//": {
+          "metadata": {
+            "path": "EksStack/alb_controller_assume_role",
+            "uniqueId": "alb_controller_assume_role"
+          }
+        },
+        "statement": [
+          {
+            "actions": [
+              "sts:AssumeRoleWithWebIdentity"
+            ],
+            "condition": [
+              {
+                "test": "StringEquals",
+                "values": [
+                  "sts.amazonaws.com"
+                ],
+                "variable": "${aws_eks_cluster.eks_cluster.identity[0].oidc[0].issuer}:aud"
+              },
+              {
+                "test": "StringEquals",
+                "values": [
+                  "system:serviceaccount:kube-system:aws-load-balancer-controller"
+                ],
+                "variable": "${aws_eks_cluster.eks_cluster.identity[0].oidc[0].issuer}:sub"
+              }
+            ],
+            "effect": "Allow",
+            "principals": [
+              {
+                "identifiers": [
+                  "arn:aws:iam::${data.aws_caller_identity.current.account_id}:oidc-provider/${aws_eks_cluster.eks_cluster.identity[0].oidc[0].issuer}"
+                ],
+                "type": "Federated"
+              }
+            ]
+          }
+        ]
+      },
+      "cluster_autoscaler_assume_role": {
+        "//": {
+          "metadata": {
+            "path": "EksStack/cluster_autoscaler_assume_role",
+            "uniqueId": "cluster_autoscaler_assume_role"
+          }
+        },
+        "statement": [
+          {
+            "actions": [
+              "sts:AssumeRoleWithWebIdentity"
+            ],
+            "condition": [
+              {
+                "test": "StringEquals",
+                "values": [
+                  "sts.amazonaws.com"
+                ],
+                "variable": "${aws_eks_cluster.eks_cluster.identity[0].oidc[0].issuer}:aud"
+              },
+              {
+                "test": "StringEquals",
+                "values": [
+                  "system:serviceaccount:kube-system:cluster-autoscaler"
+                ],
+                "variable": "${aws_eks_cluster.eks_cluster.identity[0].oidc[0].issuer}:sub"
+              }
+            ],
+            "effect": "Allow",
+            "principals": [
+              {
+                "identifiers": [
+                  "arn:aws:iam::${data.aws_caller_identity.current.account_id}:oidc-provider/${aws_eks_cluster.eks_cluster.identity[0].oidc[0].issuer}"
+                ],
+                "type": "Federated"
+              }
+            ]
+          }
+        ]
+      },
+      "external_secrets_assume_role": {
+        "//": {
+          "metadata": {
+            "path": "EksStack/external_secrets_assume_role",
+            "uniqueId": "external_secrets_assume_role"
+          }
+        },
+        "statement": [
+          {
+            "actions": [
+              "sts:AssumeRoleWithWebIdentity"
+            ],
+            "condition": [
+              {
+                "test": "StringEquals",
+                "values": [
+                  "sts.amazonaws.com"
+                ],
+                "variable": "${aws_eks_cluster.eks_cluster.identity[0].oidc[0].issuer}:aud"
+              },
+              {
+                "test": "StringEquals",
+                "values": [
+                  "system:serviceaccount:external-secrets:external-secrets"
+                ],
+                "variable": "${aws_eks_cluster.eks_cluster.identity[0].oidc[0].issuer}:sub"
+              }
+            ],
+            "effect": "Allow",
+            "principals": [
+              {
+                "identifiers": [
+                  "arn:aws:iam::${data.aws_caller_identity.current.account_id}:oidc-provider/${aws_eks_cluster.eks_cluster.identity[0].oidc[0].issuer}"
+                ],
+                "type": "Federated"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "terraform_remote_state": {
+      "cross-stack-reference-input-NetworkStack": {
+        "backend": "local",
+        "config": {
+          "path": "/Users/ubaid/Work/opsphere/stackAi/supabase-aws-cdktf/terraform.NetworkStack.tfstate"
+        },
+        "workspace": "${terraform.workspace}"
+      },
+      "cross-stack-reference-input-SecurityStack": {
+        "backend": "local",
+        "config": {
+          "path": "/Users/ubaid/Work/opsphere/stackAi/supabase-aws-cdktf/terraform.SecurityStack.tfstate"
+        },
+        "workspace": "${terraform.workspace}"
+      }
+    },
+    "tls_certificate": {
+      "oidc_cert": {
+        "//": {
+          "metadata": {
+            "path": "EksStack/oidc_cert",
+            "uniqueId": "oidc_cert"
+          }
+        },
+        "url": "${aws_eks_cluster.eks_cluster.identity[0].oidc[0].issuer}"
+      }
+    }
+  },
+  "output": {
+    "alb_controller_role_arn": {
+      "value": "${aws_iam_role.alb_controller_role.arn}"
+    },
+    "cluster_autoscaler_role_arn": {
+      "value": "${aws_iam_role.cluster_autoscaler_role.arn}"
+    },
+    "eks_cluster_arn": {
+      "value": "${aws_eks_cluster.eks_cluster.arn}"
+    },
+    "eks_cluster_endpoint": {
+      "value": "${aws_eks_cluster.eks_cluster.endpoint}"
+    },
+    "eks_cluster_name": {
+      "value": "${aws_eks_cluster.eks_cluster.name}"
+    },
+    "eks_cluster_security_group_id": {
+      "value": "${aws_eks_cluster.eks_cluster.vpc_config[0].cluster_security_group_id}"
+    },
+    "eks_cluster_version": {
+      "value": "${aws_eks_cluster.eks_cluster.version}"
+    },
+    "external_secrets_role_arn": {
+      "value": "${aws_iam_role.external_secrets_role.arn}"
+    },
+    "node_group_arns": {
+      "value": [
+        "${aws_eks_node_group.ng_supabase-general.arn}",
+        "${aws_eks_node_group.ng_supabase-spot.arn}"
+      ]
+    },
+    "node_group_names": {
+      "value": [
+        "${aws_eks_node_group.ng_supabase-general.node_group_name}",
+        "${aws_eks_node_group.ng_supabase-spot.node_group_name}"
+      ]
+    },
+    "oidc_provider_arn": {
+      "value": "${aws_iam_openid_connect_provider.oidc_provider.arn}"
+    },
+    "oidc_provider_url": {
+      "value": "${aws_iam_openid_connect_provider.oidc_provider.url}"
+    }
+  },
+  "provider": {
+    "aws": [
+      {
+        "region": "us-east-1"
+      }
+    ],
+    "helm": [
+      {
+        "kubernetes": {
+          "cluster_ca_certificate": "${aws_eks_cluster.eks_cluster.certificate_authority[0].data}",
+          "exec": {
+            "api_version": "client.authentication.k8s.io/v1beta1",
+            "args": [
+              "eks",
+              "get-token",
+              "--cluster-name",
+              "${aws_eks_cluster.eks_cluster.name}",
+              "--region",
+              "us-east-1"
+            ],
+            "command": "aws"
+          },
+          "host": "${aws_eks_cluster.eks_cluster.endpoint}"
+        }
+      }
+    ],
+    "kubernetes": [
+      {
+        "cluster_ca_certificate": "${aws_eks_cluster.eks_cluster.certificate_authority[0].data}",
+        "exec": [
+          {
+            "api_version": "client.authentication.k8s.io/v1beta1",
+            "args": [
+              "eks",
+              "get-token",
+              "--cluster-name",
+              "${aws_eks_cluster.eks_cluster.name}",
+              "--region",
+              "us-east-1"
+            ],
+            "command": "aws"
+          }
+        ],
+        "host": "${aws_eks_cluster.eks_cluster.endpoint}"
+      }
+    ],
+    "tls": [
+      {
+      }
+    ]
+  },
+  "resource": {
+    "aws_eks_addon": {
+      "coredns": {
+        "//": {
+          "metadata": {
+            "path": "EksStack/coredns",
+            "uniqueId": "coredns"
+          }
+        },
+        "addon_name": "coredns",
+        "addon_version": "v1.11.1-eksbuild.4",
+        "cluster_name": "${aws_eks_cluster.eks_cluster.name}",
+        "resolve_conflicts_on_create": "OVERWRITE",
+        "tags": {
+          "Environment": "development",
+          "ManagedBy": "CDKTF",
+          "Owner": "DevOps",
+          "Project": "supabase"
+        }
+      },
+      "ebs_csi": {
+        "//": {
+          "metadata": {
+            "path": "EksStack/ebs_csi",
+            "uniqueId": "ebs_csi"
+          }
+        },
+        "addon_name": "aws-ebs-csi-driver",
+        "addon_version": "v1.25.0-eksbuild.1",
+        "cluster_name": "${aws_eks_cluster.eks_cluster.name}",
+        "resolve_conflicts_on_create": "OVERWRITE",
+        "tags": {
+          "Environment": "development",
+          "ManagedBy": "CDKTF",
+          "Owner": "DevOps",
+          "Project": "supabase"
+        }
+      },
+      "efs_csi": {
+        "//": {
+          "metadata": {
+            "path": "EksStack/efs_csi",
+            "uniqueId": "efs_csi"
+          }
+        },
+        "addon_name": "aws-efs-csi-driver",
+        "addon_version": "v1.7.7-eksbuild.1",
+        "cluster_name": "${aws_eks_cluster.eks_cluster.name}",
+        "resolve_conflicts_on_create": "OVERWRITE",
+        "tags": {
+          "Environment": "development",
+          "ManagedBy": "CDKTF",
+          "Owner": "DevOps",
+          "Project": "supabase"
+        }
+      },
+      "vpc_cni": {
+        "//": {
+          "metadata": {
+            "path": "EksStack/vpc_cni",
+            "uniqueId": "vpc_cni"
+          }
+        },
+        "addon_name": "vpc-cni",
+        "addon_version": "v1.18.1-eksbuild.1",
+        "cluster_name": "${aws_eks_cluster.eks_cluster.name}",
+        "resolve_conflicts_on_create": "OVERWRITE",
+        "tags": {
+          "Environment": "development",
+          "ManagedBy": "CDKTF",
+          "Owner": "DevOps",
+          "Project": "supabase"
+        }
+      }
+    },
+    "aws_eks_cluster": {
+      "eks_cluster": {
+        "//": {
+          "metadata": {
+            "path": "EksStack/eks_cluster",
+            "uniqueId": "eks_cluster"
+          }
+        },
+        "enabled_cluster_log_types": [
+          "api",
+          "audit",
+          "authenticator",
+          "controllerManager",
+          "scheduler"
+        ],
+        "encryption_config": {
+          "provider": {
+            "key_arn": "arn:aws:kms:us-east-1:${data.aws_caller_identity.current.account_id}:alias/aws/eks"
+          },
+          "resources": [
+            "secrets"
+          ]
+        },
+        "name": "supabase-eks-cluster-dev",
+        "role_arn": "${data.terraform_remote_state.cross-stack-reference-input-SecurityStack.outputs.cross-stack-output-aws_iam_roleeks_cluster_rolearn}",
+        "tags": {
+          "Environment": "development",
+          "ManagedBy": "CDKTF",
+          "Name": "supabase-eks-cluster-dev",
+          "Owner": "DevOps",
+          "Project": "supabase"
+        },
+        "version": "1.29",
+        "vpc_config": {
+          "endpoint_private_access": true,
+          "endpoint_public_access": true,
+          "public_access_cidrs": [
+            "0.0.0.0/0"
+          ],
+          "security_group_ids": [
+            "${data.terraform_remote_state.cross-stack-reference-input-SecurityStack.outputs.cross-stack-output-aws_security_groupeks_cluster_sgid}"
+          ],
+          "subnet_ids": [
+            "${data.terraform_remote_state.cross-stack-reference-input-NetworkStack.outputs.cross-stack-output-aws_subnetprivate_subnet_0id}",
+            "${data.terraform_remote_state.cross-stack-reference-input-NetworkStack.outputs.cross-stack-output-aws_subnetprivate_subnet_1id}"
+          ]
+        }
+      }
+    },
+    "aws_eks_node_group": {
+      "ng_supabase-general": {
+        "//": {
+          "metadata": {
+            "path": "EksStack/ng_supabase-general",
+            "uniqueId": "ng_supabase-general"
+          }
+        },
+        "ami_type": "AL2_x86_64",
+        "capacity_type": "ON_DEMAND",
+        "cluster_name": "${aws_eks_cluster.eks_cluster.name}",
+        "instance_types": [
+          "t3.micro"
+        ],
+        "launch_template": {
+          "id": "${aws_launch_template.lt_supabase-general.id}",
+          "version": "$Latest"
+        },
+        "node_group_name": "supabase-general",
+        "node_role_arn": "${data.terraform_remote_state.cross-stack-reference-input-SecurityStack.outputs.cross-stack-output-aws_iam_roleeks_nodegroup_rolearn}",
+        "scaling_config": {
+          "desired_size": 1,
+          "max_size": 3,
+          "min_size": 1
+        },
+        "subnet_ids": [
+          "${data.terraform_remote_state.cross-stack-reference-input-NetworkStack.outputs.cross-stack-output-aws_subnetprivate_subnet_0id}",
+          "${data.terraform_remote_state.cross-stack-reference-input-NetworkStack.outputs.cross-stack-output-aws_subnetprivate_subnet_1id}"
+        ],
+        "tags": {
+          "CapacityType": "ON_DEMAND",
+          "Environment": "development",
+          "ManagedBy": "CDKTF",
+          "Name": "supabase-general",
+          "Owner": "DevOps",
+          "Project": "supabase"
+        },
+        "taint": [
+        ],
+        "update_config": {
+          "max_unavailable_percentage": 25
+        }
+      },
+      "ng_supabase-spot": {
+        "//": {
+          "metadata": {
+            "path": "EksStack/ng_supabase-spot",
+            "uniqueId": "ng_supabase-spot"
+          }
+        },
+        "ami_type": "AL2_x86_64",
+        "capacity_type": "SPOT",
+        "cluster_name": "${aws_eks_cluster.eks_cluster.name}",
+        "instance_types": [
+          "t3.micro",
+          "t3a.micro"
+        ],
+        "launch_template": {
+          "id": "${aws_launch_template.lt_supabase-spot.id}",
+          "version": "$Latest"
+        },
+        "node_group_name": "supabase-spot",
+        "node_role_arn": "${data.terraform_remote_state.cross-stack-reference-input-SecurityStack.outputs.cross-stack-output-aws_iam_roleeks_nodegroup_rolearn}",
+        "scaling_config": {
+          "desired_size": 0,
+          "max_size": 2,
+          "min_size": 0
+        },
+        "subnet_ids": [
+          "${data.terraform_remote_state.cross-stack-reference-input-NetworkStack.outputs.cross-stack-output-aws_subnetprivate_subnet_0id}",
+          "${data.terraform_remote_state.cross-stack-reference-input-NetworkStack.outputs.cross-stack-output-aws_subnetprivate_subnet_1id}"
+        ],
+        "tags": {
+          "CapacityType": "SPOT",
+          "Environment": "development",
+          "ManagedBy": "CDKTF",
+          "Name": "supabase-spot",
+          "Owner": "DevOps",
+          "Project": "supabase"
+        },
+        "taint": [
+          {
+            "effect": "NO_SCHEDULE",
+            "key": "spot-instance",
+            "value": "true"
+          }
+        ],
+        "update_config": {
+          "max_unavailable_percentage": 25
+        }
+      }
+    },
+    "aws_iam_openid_connect_provider": {
+      "oidc_provider": {
+        "//": {
+          "metadata": {
+            "path": "EksStack/oidc_provider",
+            "uniqueId": "oidc_provider"
+          }
+        },
+        "client_id_list": [
+          "sts.amazonaws.com"
+        ],
+        "tags": {
+          "Environment": "development",
+          "ManagedBy": "CDKTF",
+          "Name": "supabase-oidc-dev",
+          "Owner": "DevOps",
+          "Project": "supabase"
+        },
+        "thumbprint_list": [
+          "${data.tls_certificate.oidc_cert.certificates[0].sha1_fingerprint}"
+        ],
+        "url": "${aws_eks_cluster.eks_cluster.identity[0].oidc[0].issuer}"
+      }
+    },
+    "aws_iam_role": {
+      "alb_controller_role": {
+        "//": {
+          "metadata": {
+            "path": "EksStack/alb_controller_role",
+            "uniqueId": "alb_controller_role"
+          }
+        },
+        "assume_role_policy": "${data.aws_iam_policy_document.alb_controller_assume_role.json}",
+        "name": "supabase-alb-controller-role-dev",
+        "tags": {
+          "Environment": "development",
+          "ManagedBy": "CDKTF",
+          "Name": "supabase-alb-controller-role-dev",
+          "Owner": "DevOps",
+          "Project": "supabase"
+        }
+      },
+      "cluster_autoscaler_role": {
+        "//": {
+          "metadata": {
+            "path": "EksStack/cluster_autoscaler_role",
+            "uniqueId": "cluster_autoscaler_role"
+          }
+        },
+        "assume_role_policy": "${data.aws_iam_policy_document.cluster_autoscaler_assume_role.json}",
+        "name": "supabase-cluster-autoscaler-role-dev",
+        "tags": {
+          "Environment": "development",
+          "ManagedBy": "CDKTF",
+          "Name": "supabase-cluster-autoscaler-role-dev",
+          "Owner": "DevOps",
+          "Project": "supabase"
+        }
+      },
+      "external_secrets_role": {
+        "//": {
+          "metadata": {
+            "path": "EksStack/external_secrets_role",
+            "uniqueId": "external_secrets_role"
+          }
+        },
+        "assume_role_policy": "${data.aws_iam_policy_document.external_secrets_assume_role.json}",
+        "name": "supabase-external-secrets-role-dev",
+        "tags": {
+          "Environment": "development",
+          "ManagedBy": "CDKTF",
+          "Name": "supabase-external-secrets-role-dev",
+          "Owner": "DevOps",
+          "Project": "supabase"
+        }
+      }
+    },
+    "aws_iam_role_policy_attachment": {
+      "alb_controller_policy_attach": {
+        "//": {
+          "metadata": {
+            "path": "EksStack/alb_controller_policy_attach",
+            "uniqueId": "alb_controller_policy_attach"
+          }
+        },
+        "policy_arn": "${data.terraform_remote_state.cross-stack-reference-input-SecurityStack.outputs.cross-stack-output-aws_iam_policyalb_controller_iam_policyarn}",
+        "role": "${aws_iam_role.alb_controller_role.name}"
+      },
+      "cluster_autoscaler_policy_attach": {
+        "//": {
+          "metadata": {
+            "path": "EksStack/cluster_autoscaler_policy_attach",
+            "uniqueId": "cluster_autoscaler_policy_attach"
+          }
+        },
+        "policy_arn": "${data.terraform_remote_state.cross-stack-reference-input-SecurityStack.outputs.cross-stack-output-aws_iam_policycluster_autoscaler_iam_policyarn}",
+        "role": "${aws_iam_role.cluster_autoscaler_role.name}"
+      },
+      "external_secrets_policy_attach": {
+        "//": {
+          "metadata": {
+            "path": "EksStack/external_secrets_policy_attach",
+            "uniqueId": "external_secrets_policy_attach"
+          }
+        },
+        "policy_arn": "${data.terraform_remote_state.cross-stack-reference-input-SecurityStack.outputs.cross-stack-output-aws_iam_policyexternal_secrets_iam_policyarn}",
+        "role": "${aws_iam_role.external_secrets_role.name}"
+      }
+    },
+    "aws_launch_template": {
+      "lt_supabase-general": {
+        "//": {
+          "metadata": {
+            "path": "EksStack/lt_supabase-general",
+            "uniqueId": "lt_supabase-general"
+          }
+        },
+        "block_device_mappings": [
+          {
+            "ebs": {
+              "encrypted": "true"
+            }
+          }
+        ],
+        "metadata_options": {
+          "http_endpoint": "enabled",
+          "http_put_response_hop_limit": 1,
+          "http_tokens": "required",
+          "instance_metadata_tags": "enabled"
+        },
+        "name_prefix": "supabase-general-lt-",
+        "network_interfaces": [
+          {
+          }
+        ],
+        "tag_specifications": [
+          {
+            "tags": {
+              "CapacityType": "ON_DEMAND",
+              "Environment": "development",
+              "ManagedBy": "CDKTF",
+              "Name": "supabase-general-node",
+              "NodeGroup": "supabase-general",
+              "Owner": "DevOps",
+              "Project": "supabase"
+            }
+          }
+        ],
+        "tags": {
+          "Environment": "development",
+          "ManagedBy": "CDKTF",
+          "Name": "supabase-general-launch-template",
+          "Owner": "DevOps",
+          "Project": "supabase"
+        }
+      },
+      "lt_supabase-spot": {
+        "//": {
+          "metadata": {
+            "path": "EksStack/lt_supabase-spot",
+            "uniqueId": "lt_supabase-spot"
+          }
+        },
+        "block_device_mappings": [
+          {
+            "ebs": {
+              "encrypted": "true"
+            }
+          }
+        ],
+        "metadata_options": {
+          "http_endpoint": "enabled",
+          "http_put_response_hop_limit": 1,
+          "http_tokens": "required",
+          "instance_metadata_tags": "enabled"
+        },
+        "name_prefix": "supabase-spot-lt-",
+        "network_interfaces": [
+          {
+          }
+        ],
+        "tag_specifications": [
+          {
+            "tags": {
+              "CapacityType": "SPOT",
+              "Environment": "development",
+              "ManagedBy": "CDKTF",
+              "Name": "supabase-spot-node",
+              "NodeGroup": "supabase-spot",
+              "Owner": "DevOps",
+              "Project": "supabase"
+            }
+          }
+        ],
+        "tags": {
+          "Environment": "development",
+          "ManagedBy": "CDKTF",
+          "Name": "supabase-spot-launch-template",
+          "Owner": "DevOps",
+          "Project": "supabase"
+        }
+      }
+    },
+    "helm_release": {
+      "external_secrets": {
+        "//": {
+          "metadata": {
+            "path": "EksStack/external_secrets",
+            "uniqueId": "external_secrets"
+          }
+        },
+        "chart": "external-secrets",
+        "create_namespace": true,
+        "depends_on": [
+          "aws_eks_node_group.ng_supabase-general",
+          "kubernetes_service_account.external_secrets_sa"
+        ],
+        "name": "external-secrets",
+        "namespace": "external-secrets",
+        "repository": "https://charts.external-secrets.io",
+        "values": [
+          "{\"serviceAccount\": {\"create\": false, \"name\": \"external-secrets\"}, \"securityContext\": {\"fsGroup\": 65534}, \"resources\": {\"limits\": {\"cpu\": \"100m\", \"memory\": \"128Mi\"}, \"requests\": {\"cpu\": \"50m\", \"memory\": \"64Mi\"}}}"
+        ],
+        "version": "0.9.11"
+      }
+    },
+    "kubernetes_service_account": {
+      "alb_controller_sa": {
+        "//": {
+          "metadata": {
+            "path": "EksStack/alb_controller_sa",
+            "uniqueId": "alb_controller_sa"
+          }
+        },
+        "metadata": {
+          "annotations": {
+            "eks.amazonaws.com/role-arn": "${aws_iam_role.alb_controller_role.arn}"
+          },
+          "name": "aws-load-balancer-controller",
+          "namespace": "kube-system"
+        }
+      },
+      "cluster_autoscaler_sa": {
+        "//": {
+          "metadata": {
+            "path": "EksStack/cluster_autoscaler_sa",
+            "uniqueId": "cluster_autoscaler_sa"
+          }
+        },
+        "metadata": {
+          "annotations": {
+            "eks.amazonaws.com/role-arn": "${aws_iam_role.cluster_autoscaler_role.arn}"
+          },
+          "name": "cluster-autoscaler",
+          "namespace": "kube-system"
+        }
+      },
+      "external_secrets_sa": {
+        "//": {
+          "metadata": {
+            "path": "EksStack/external_secrets_sa",
+            "uniqueId": "external_secrets_sa"
+          }
+        },
+        "metadata": {
+          "annotations": {
+            "eks.amazonaws.com/role-arn": "${aws_iam_role.external_secrets_role.arn}"
+          },
+          "name": "external-secrets",
+          "namespace": "external-secrets"
+        }
+      }
+    }
+  },
+  "terraform": {
+    "backend": {
+      "local": {
+        "path": "/Users/ubaid/Work/opsphere/stackAi/supabase-aws-cdktf/terraform.EksStack.tfstate"
+      }
+    },
+    "required_providers": {
+      "aws": {
+        "source": "aws",
+        "version": "6.11.0"
+      },
+      "helm": {
+        "source": "helm",
+        "version": "3.0.2"
+      },
+      "kubernetes": {
+        "source": "kubernetes",
+        "version": "2.38.0"
+      },
+      "tls": {
+        "source": "hashicorp/tls",
+        "version": "4.1.0"
+      }
+    }
+  }
+}

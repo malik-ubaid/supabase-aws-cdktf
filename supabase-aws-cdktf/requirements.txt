@@ -1,0 +1,8 @@
+cdktf>=0.20.0
+cdktf-cdktf-provider-aws>=19.0.0
+cdktf-cdktf-provider-kubernetes>=10.0.0
+cdktf-cdktf-provider-helm>=10.0.0
+cdktf-cdktf-provider-tls>=10.0.0
+cdktf-cdktf-provider-random>=11.0.0
+constructs>=10.0.0
+python-dotenv>=1.0.0

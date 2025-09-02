@@ -1,0 +1,17 @@
+{
+  "language": "python",
+  "app": "python3 main.py",
+  "projectId": "supabase-aws-cdktf",
+  "sendCrashReports": "false",
+  "terraformProviders": [
+    "aws@~>4.67.0"
+  ],
+  "terraformModules": [],
+  "context": {
+    "@cdktf/provider-aws": {
+      "region": "us-east-1"
+    }
+  },
+  "checkCodeMakerOutput": false,
+  "codeMakerOutput": "skip"
+}

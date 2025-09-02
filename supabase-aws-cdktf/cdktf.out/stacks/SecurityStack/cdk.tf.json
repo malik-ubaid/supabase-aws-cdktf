@@ -1,0 +1,885 @@
+{
+  "//": {
+    "metadata": {
+      "backend": "local",
+      "stackName": "SecurityStack",
+      "version": "0.21.0"
+    },
+    "outputs": {
+      "SecurityStack": {
+        "alb_controller_policy_arn": "alb_controller_policy_arn",
+        "alb_controller_role_name": "alb_controller_role_name",
+        "alb_sg_id": "alb_sg_id",
+        "cluster_autoscaler_policy_arn": "cluster_autoscaler_policy_arn",
+        "cluster_autoscaler_role_name": "cluster_autoscaler_role_name",
+        "cross-stack-output-aws_iam_policy.alb_controller_iam_policy.arn": "cross-stack-output-aws_iam_policyalb_controller_iam_policyarn",
+        "cross-stack-output-aws_iam_policy.cluster_autoscaler_iam_policy.arn": "cross-stack-output-aws_iam_policycluster_autoscaler_iam_policyarn",
+        "cross-stack-output-aws_iam_policy.external_secrets_iam_policy.arn": "cross-stack-output-aws_iam_policyexternal_secrets_iam_policyarn",
+        "cross-stack-output-aws_iam_role.eks_cluster_role.arn": "cross-stack-output-aws_iam_roleeks_cluster_rolearn",
+        "cross-stack-output-aws_iam_role.eks_nodegroup_role.arn": "cross-stack-output-aws_iam_roleeks_nodegroup_rolearn",
+        "cross-stack-output-aws_security_group.eks_cluster_sg.id": "cross-stack-output-aws_security_groupeks_cluster_sgid",
+        "cross-stack-output-aws_security_group.rds_sg.id": "cross-stack-output-aws_security_grouprds_sgid",
+        "eks_cluster_role_arn": "eks_cluster_role_arn",
+        "eks_cluster_sg_id": "eks_cluster_sg_id",
+        "eks_nodegroup_role_arn": "eks_nodegroup_role_arn",
+        "eks_nodegroup_sg_id": "eks_nodegroup_sg_id",
+        "external_secrets_policy_arn": "external_secrets_policy_arn",
+        "external_secrets_role_name": "external_secrets_role_name",
+        "rds_sg_id": "rds_sg_id",
+        "vpc_endpoints_sg_id": "vpc_endpoints_sg_id"
+      }
+    }
+  },
+  "data": {
+    "aws_caller_identity": {
+      "current": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/current",
+            "uniqueId": "current"
+          }
+        }
+      }
+    },
+    "aws_iam_policy_document": {
+      "alb_controller_policy": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/alb_controller_policy",
+            "uniqueId": "alb_controller_policy"
+          }
+        },
+        "statement": [
+          {
+            "actions": [
+              "iam:CreateServiceLinkedRole",
+              "ec2:DescribeAccountAttributes",
+              "ec2:DescribeAddresses",
+              "ec2:DescribeAvailabilityZones",
+              "ec2:DescribeInternetGateways",
+              "ec2:DescribeVpcs",
+              "ec2:DescribeSubnets",
+              "ec2:DescribeSecurityGroups",
+              "ec2:DescribeInstances",
+              "ec2:DescribeNetworkInterfaces",
+              "ec2:DescribeTags",
+              "ec2:GetCoipPoolUsage",
+              "ec2:DescribeCoipPools",
+              "elasticloadbalancing:DescribeLoadBalancers",
+              "elasticloadbalancing:DescribeLoadBalancerAttributes",
+              "elasticloadbalancing:DescribeListeners",
+              "elasticloadbalancing:DescribeListenerCertificates",
+              "elasticloadbalancing:DescribeSSLPolicies",
+              "elasticloadbalancing:DescribeRules",
+              "elasticloadbalancing:DescribeTargetGroups",
+              "elasticloadbalancing:DescribeTargetGroupAttributes",
+              "elasticloadbalancing:DescribeTargetHealth",
+              "elasticloadbalancing:DescribeTags"
+            ],
+            "effect": "Allow",
+            "resources": [
+              "*"
+            ]
+          },
+          {
+            "actions": [
+              "cognito-idp:DescribeUserPoolClient",
+              "acm:ListCertificates",
+              "acm:DescribeCertificate",
+              "iam:ListServerCertificates",
+              "iam:GetServerCertificate",
+              "waf-regional:GetWebACL",
+              "waf-regional:GetWebACLForResource",
+              "waf-regional:AssociateWebACL",
+              "waf-regional:DisassociateWebACL",
+              "wafv2:GetWebACL",
+              "wafv2:GetWebACLForResource",
+              "wafv2:AssociateWebACL",
+              "wafv2:DisassociateWebACL",
+              "shield:DescribeProtection",
+              "shield:GetSubscriptionState",
+              "shield:DescribeSubscription",
+              "shield:CreateProtection",
+              "shield:DeleteProtection"
+            ],
+            "effect": "Allow",
+            "resources": [
+              "*"
+            ]
+          },
+          {
+            "actions": [
+              "ec2:CreateSecurityGroup",
+              "ec2:CreateTags"
+            ],
+            "effect": "Allow",
+            "resources": [
+              "*"
+            ]
+          },
+          {
+            "actions": [
+              "elasticloadbalancing:CreateLoadBalancer",
+              "elasticloadbalancing:CreateTargetGroup"
+            ],
+            "condition": [
+              {
+                "test": "Null",
+                "values": [
+                  "false"
+                ],
+                "variable": "aws:RequestedRegion"
+              }
+            ],
+            "effect": "Allow",
+            "resources": [
+              "*"
+            ]
+          }
+        ]
+      },
+      "cluster_autoscaler_policy": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/cluster_autoscaler_policy",
+            "uniqueId": "cluster_autoscaler_policy"
+          }
+        },
+        "statement": [
+          {
+            "actions": [
+              "autoscaling:DescribeAutoScalingGroups",
+              "autoscaling:DescribeAutoScalingInstances",
+              "autoscaling:DescribeLaunchConfigurations",
+              "autoscaling:DescribeTags",
+              "autoscaling:SetDesiredCapacity",
+              "autoscaling:TerminateInstanceInAutoScalingGroup",
+              "ec2:DescribeLaunchTemplateVersions"
+            ],
+            "effect": "Allow",
+            "resources": [
+              "*"
+            ]
+          }
+        ]
+      },
+      "eks_cloudwatch_policy": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/eks_cloudwatch_policy",
+            "uniqueId": "eks_cloudwatch_policy"
+          }
+        },
+        "statement": [
+          {
+            "actions": [
+              "logs:CreateLogGroup",
+              "logs:CreateLogStream",
+              "logs:PutLogEvents",
+              "logs:DescribeLogGroups",
+              "logs:DescribeLogStreams"
+            ],
+            "effect": "Allow",
+            "resources": [
+              "*"
+            ]
+          }
+        ]
+      },
+      "eks_cluster_assume_role": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/eks_cluster_assume_role",
+            "uniqueId": "eks_cluster_assume_role"
+          }
+        },
+        "statement": [
+          {
+            "actions": [
+              "sts:AssumeRole"
+            ],
+            "effect": "Allow",
+            "principals": [
+              {
+                "identifiers": [
+                  "eks.amazonaws.com"
+                ],
+                "type": "Service"
+              }
+            ]
+          }
+        ]
+      },
+      "eks_nodegroup_assume_role": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/eks_nodegroup_assume_role",
+            "uniqueId": "eks_nodegroup_assume_role"
+          }
+        },
+        "statement": [
+          {
+            "actions": [
+              "sts:AssumeRole"
+            ],
+            "effect": "Allow",
+            "principals": [
+              {
+                "identifiers": [
+                  "ec2.amazonaws.com"
+                ],
+                "type": "Service"
+              }
+            ]
+          }
+        ]
+      },
+      "external_secrets_policy": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/external_secrets_policy",
+            "uniqueId": "external_secrets_policy"
+          }
+        },
+        "statement": [
+          {
+            "actions": [
+              "secretsmanager:GetSecretValue",
+              "secretsmanager:DescribeSecret"
+            ],
+            "effect": "Allow",
+            "resources": [
+              "arn:aws:secretsmanager:us-east-1:${data.aws_caller_identity.current.account_id}:secret:supabase-secrets-dev*"
+            ]
+          },
+          {
+            "actions": [
+              "kms:Decrypt"
+            ],
+            "condition": [
+              {
+                "test": "StringEquals",
+                "values": [
+                  "secretsmanager.us-east-1.amazonaws.com"
+                ],
+                "variable": "kms:ViaService"
+              }
+            ],
+            "effect": "Allow",
+            "resources": [
+              "*"
+            ]
+          }
+        ]
+      }
+    },
+    "terraform_remote_state": {
+      "cross-stack-reference-input-NetworkStack": {
+        "backend": "local",
+        "config": {
+          "path": "/Users/ubaid/Work/opsphere/stackAi/supabase-aws-cdktf/terraform.NetworkStack.tfstate"
+        },
+        "workspace": "${terraform.workspace}"
+      }
+    }
+  },
+  "output": {
+    "alb_controller_policy_arn": {
+      "value": "${aws_iam_policy.alb_controller_iam_policy.arn}"
+    },
+    "alb_controller_role_name": {
+      "value": "supabase-alb-controller-role-dev"
+    },
+    "alb_sg_id": {
+      "value": "${aws_security_group.alb_sg.id}"
+    },
+    "cluster_autoscaler_policy_arn": {
+      "value": "${aws_iam_policy.cluster_autoscaler_iam_policy.arn}"
+    },
+    "cluster_autoscaler_role_name": {
+      "value": "supabase-cluster-autoscaler-role-dev"
+    },
+    "cross-stack-output-aws_iam_policyalb_controller_iam_policyarn": {
+      "sensitive": true,
+      "value": "${aws_iam_policy.alb_controller_iam_policy.arn}"
+    },
+    "cross-stack-output-aws_iam_policycluster_autoscaler_iam_policyarn": {
+      "sensitive": true,
+      "value": "${aws_iam_policy.cluster_autoscaler_iam_policy.arn}"
+    },
+    "cross-stack-output-aws_iam_policyexternal_secrets_iam_policyarn": {
+      "sensitive": true,
+      "value": "${aws_iam_policy.external_secrets_iam_policy.arn}"
+    },
+    "cross-stack-output-aws_iam_roleeks_cluster_rolearn": {
+      "sensitive": true,
+      "value": "${aws_iam_role.eks_cluster_role.arn}"
+    },
+    "cross-stack-output-aws_iam_roleeks_nodegroup_rolearn": {
+      "sensitive": true,
+      "value": "${aws_iam_role.eks_nodegroup_role.arn}"
+    },
+    "cross-stack-output-aws_security_groupeks_cluster_sgid": {
+      "sensitive": true,
+      "value": "${aws_security_group.eks_cluster_sg.id}"
+    },
+    "cross-stack-output-aws_security_grouprds_sgid": {
+      "sensitive": true,
+      "value": "${aws_security_group.rds_sg.id}"
+    },
+    "eks_cluster_role_arn": {
+      "value": "${aws_iam_role.eks_cluster_role.arn}"
+    },
+    "eks_cluster_sg_id": {
+      "value": "${aws_security_group.eks_cluster_sg.id}"
+    },
+    "eks_nodegroup_role_arn": {
+      "value": "${aws_iam_role.eks_nodegroup_role.arn}"
+    },
+    "eks_nodegroup_sg_id": {
+      "value": "${aws_security_group.eks_nodegroup_sg.id}"
+    },
+    "external_secrets_policy_arn": {
+      "value": "${aws_iam_policy.external_secrets_iam_policy.arn}"
+    },
+    "external_secrets_role_name": {
+      "value": "supabase-external-secrets-role-dev"
+    },
+    "rds_sg_id": {
+      "value": "${aws_security_group.rds_sg.id}"
+    },
+    "vpc_endpoints_sg_id": {
+      "value": "${aws_security_group.vpc_endpoints_sg.id}"
+    }
+  },
+  "provider": {
+    "aws": [
+      {
+        "region": "us-east-1"
+      }
+    ]
+  },
+  "resource": {
+    "aws_iam_policy": {
+      "alb_controller_iam_policy": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/alb_controller_iam_policy",
+            "uniqueId": "alb_controller_iam_policy"
+          }
+        },
+        "name": "supabase-alb-controller-policy-dev",
+        "policy": "${data.aws_iam_policy_document.alb_controller_policy.json}",
+        "tags": {
+          "Environment": "development",
+          "ManagedBy": "CDKTF",
+          "Owner": "DevOps",
+          "Project": "supabase"
+        }
+      },
+      "cluster_autoscaler_iam_policy": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/cluster_autoscaler_iam_policy",
+            "uniqueId": "cluster_autoscaler_iam_policy"
+          }
+        },
+        "name": "supabase-cluster-autoscaler-policy-dev",
+        "policy": "${data.aws_iam_policy_document.cluster_autoscaler_policy.json}",
+        "tags": {
+          "Environment": "development",
+          "ManagedBy": "CDKTF",
+          "Owner": "DevOps",
+          "Project": "supabase"
+        }
+      },
+      "eks_cloudwatch_iam_policy": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/eks_cloudwatch_iam_policy",
+            "uniqueId": "eks_cloudwatch_iam_policy"
+          }
+        },
+        "name": "supabase-eks-cloudwatch-policy-dev",
+        "policy": "${data.aws_iam_policy_document.eks_cloudwatch_policy.json}"
+      },
+      "external_secrets_iam_policy": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/external_secrets_iam_policy",
+            "uniqueId": "external_secrets_iam_policy"
+          }
+        },
+        "name": "supabase-external-secrets-policy-dev",
+        "policy": "${data.aws_iam_policy_document.external_secrets_policy.json}",
+        "tags": {
+          "Environment": "development",
+          "ManagedBy": "CDKTF",
+          "Owner": "DevOps",
+          "Project": "supabase"
+        }
+      }
+    },
+    "aws_iam_role": {
+      "eks_cluster_role": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/eks_cluster_role",
+            "uniqueId": "eks_cluster_role"
+          }
+        },
+        "assume_role_policy": "${data.aws_iam_policy_document.eks_cluster_assume_role.json}",
+        "name": "supabase-eks-cluster-role-dev",
+        "tags": {
+          "Environment": "development",
+          "ManagedBy": "CDKTF",
+          "Name": "supabase-eks-cluster-role-dev",
+          "Owner": "DevOps",
+          "Project": "supabase"
+        }
+      },
+      "eks_nodegroup_role": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/eks_nodegroup_role",
+            "uniqueId": "eks_nodegroup_role"
+          }
+        },
+        "assume_role_policy": "${data.aws_iam_policy_document.eks_nodegroup_assume_role.json}",
+        "name": "supabase-eks-nodegroup-role-dev",
+        "tags": {
+          "Environment": "development",
+          "ManagedBy": "CDKTF",
+          "Name": "supabase-eks-nodegroup-role-dev",
+          "Owner": "DevOps",
+          "Project": "supabase"
+        }
+      }
+    },
+    "aws_iam_role_policy_attachment": {
+      "eks_cloudwatch_policy_attachment": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/eks_cloudwatch_policy_attachment",
+            "uniqueId": "eks_cloudwatch_policy_attachment"
+          }
+        },
+        "policy_arn": "arn:aws:iam::${data.aws_caller_identity.current.account_id}:policy/supabase-eks-cloudwatch-policy-dev",
+        "role": "${aws_iam_role.eks_cluster_role.name}"
+      },
+      "eks_cluster_policy": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/eks_cluster_policy",
+            "uniqueId": "eks_cluster_policy"
+          }
+        },
+        "policy_arn": "arn:aws:iam::aws:policy/AmazonEKSClusterPolicy",
+        "role": "${aws_iam_role.eks_cluster_role.name}"
+      },
+      "nodegroup_policy_0": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/nodegroup_policy_0",
+            "uniqueId": "nodegroup_policy_0"
+          }
+        },
+        "policy_arn": "arn:aws:iam::aws:policy/AmazonEKSWorkerNodePolicy",
+        "role": "${aws_iam_role.eks_nodegroup_role.name}"
+      },
+      "nodegroup_policy_1": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/nodegroup_policy_1",
+            "uniqueId": "nodegroup_policy_1"
+          }
+        },
+        "policy_arn": "arn:aws:iam::aws:policy/AmazonEKS_CNI_Policy",
+        "role": "${aws_iam_role.eks_nodegroup_role.name}"
+      },
+      "nodegroup_policy_2": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/nodegroup_policy_2",
+            "uniqueId": "nodegroup_policy_2"
+          }
+        },
+        "policy_arn": "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly",
+        "role": "${aws_iam_role.eks_nodegroup_role.name}"
+      },
+      "nodegroup_policy_3": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/nodegroup_policy_3",
+            "uniqueId": "nodegroup_policy_3"
+          }
+        },
+        "policy_arn": "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore",
+        "role": "${aws_iam_role.eks_nodegroup_role.name}"
+      },
+      "nodegroup_policy_4": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/nodegroup_policy_4",
+            "uniqueId": "nodegroup_policy_4"
+          }
+        },
+        "policy_arn": "arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy",
+        "role": "${aws_iam_role.eks_nodegroup_role.name}"
+      }
+    },
+    "aws_security_group": {
+      "alb_sg": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/alb_sg",
+            "uniqueId": "alb_sg"
+          }
+        },
+        "description": "Security group for Application Load Balancer",
+        "name": "supabase-alb-sg-dev",
+        "tags": {
+          "Environment": "development",
+          "ManagedBy": "CDKTF",
+          "Name": "supabase-alb-sg-dev",
+          "Owner": "DevOps",
+          "Project": "supabase"
+        },
+        "vpc_id": "${data.terraform_remote_state.cross-stack-reference-input-NetworkStack.outputs.cross-stack-output-aws_vpcvpcid}"
+      },
+      "eks_cluster_sg": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/eks_cluster_sg",
+            "uniqueId": "eks_cluster_sg"
+          }
+        },
+        "description": "Additional security group for EKS cluster",
+        "name": "supabase-eks-cluster-sg-dev",
+        "tags": {
+          "Environment": "development",
+          "ManagedBy": "CDKTF",
+          "Name": "supabase-eks-cluster-sg-dev",
+          "Owner": "DevOps",
+          "Project": "supabase"
+        },
+        "vpc_id": "${data.terraform_remote_state.cross-stack-reference-input-NetworkStack.outputs.cross-stack-output-aws_vpcvpcid}"
+      },
+      "eks_nodegroup_sg": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/eks_nodegroup_sg",
+            "uniqueId": "eks_nodegroup_sg"
+          }
+        },
+        "description": "Security group for EKS worker nodes",
+        "name": "supabase-eks-nodegroup-sg-dev",
+        "tags": {
+          "Environment": "development",
+          "ManagedBy": "CDKTF",
+          "Name": "supabase-eks-nodegroup-sg-dev",
+          "Owner": "DevOps",
+          "Project": "supabase"
+        },
+        "vpc_id": "${data.terraform_remote_state.cross-stack-reference-input-NetworkStack.outputs.cross-stack-output-aws_vpcvpcid}"
+      },
+      "rds_sg": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/rds_sg",
+            "uniqueId": "rds_sg"
+          }
+        },
+        "description": "Security group for RDS PostgreSQL",
+        "name": "supabase-rds-sg-dev",
+        "tags": {
+          "Environment": "development",
+          "ManagedBy": "CDKTF",
+          "Name": "supabase-rds-sg-dev",
+          "Owner": "DevOps",
+          "Project": "supabase"
+        },
+        "vpc_id": "${data.terraform_remote_state.cross-stack-reference-input-NetworkStack.outputs.cross-stack-output-aws_vpcvpcid}"
+      },
+      "vpc_endpoints_sg": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/vpc_endpoints_sg",
+            "uniqueId": "vpc_endpoints_sg"
+          }
+        },
+        "description": "Security group for VPC endpoints",
+        "name": "supabase-vpc-endpoints-sg-dev",
+        "tags": {
+          "Environment": "development",
+          "ManagedBy": "CDKTF",
+          "Name": "supabase-vpc-endpoints-sg-dev",
+          "Owner": "DevOps",
+          "Project": "supabase"
+        },
+        "vpc_id": "${data.terraform_remote_state.cross-stack-reference-input-NetworkStack.outputs.cross-stack-output-aws_vpcvpcid}"
+      }
+    },
+    "aws_security_group_rule": {
+      "alb_http_ingress": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/alb_http_ingress",
+            "uniqueId": "alb_http_ingress"
+          }
+        },
+        "cidr_blocks": [
+          "0.0.0.0/0"
+        ],
+        "from_port": 80,
+        "protocol": "tcp",
+        "security_group_id": "${aws_security_group.alb_sg.id}",
+        "to_port": 80,
+        "type": "ingress"
+      },
+      "alb_https_ingress": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/alb_https_ingress",
+            "uniqueId": "alb_https_ingress"
+          }
+        },
+        "cidr_blocks": [
+          "0.0.0.0/0"
+        ],
+        "from_port": 443,
+        "protocol": "tcp",
+        "security_group_id": "${aws_security_group.alb_sg.id}",
+        "to_port": 443,
+        "type": "ingress"
+      },
+      "alb_to_eks_3000": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/alb_to_eks_3000",
+            "uniqueId": "alb_to_eks_3000"
+          }
+        },
+        "from_port": 3000,
+        "protocol": "tcp",
+        "security_group_id": "${aws_security_group.eks_nodegroup_sg.id}",
+        "source_security_group_id": "${aws_security_group.alb_sg.id}",
+        "to_port": 3000,
+        "type": "ingress"
+      },
+      "alb_to_eks_4000": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/alb_to_eks_4000",
+            "uniqueId": "alb_to_eks_4000"
+          }
+        },
+        "from_port": 4000,
+        "protocol": "tcp",
+        "security_group_id": "${aws_security_group.eks_nodegroup_sg.id}",
+        "source_security_group_id": "${aws_security_group.alb_sg.id}",
+        "to_port": 4000,
+        "type": "ingress"
+      },
+      "alb_to_eks_5000": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/alb_to_eks_5000",
+            "uniqueId": "alb_to_eks_5000"
+          }
+        },
+        "from_port": 5000,
+        "protocol": "tcp",
+        "security_group_id": "${aws_security_group.eks_nodegroup_sg.id}",
+        "source_security_group_id": "${aws_security_group.alb_sg.id}",
+        "to_port": 5000,
+        "type": "ingress"
+      },
+      "alb_to_eks_5001": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/alb_to_eks_5001",
+            "uniqueId": "alb_to_eks_5001"
+          }
+        },
+        "from_port": 5001,
+        "protocol": "tcp",
+        "security_group_id": "${aws_security_group.eks_nodegroup_sg.id}",
+        "source_security_group_id": "${aws_security_group.alb_sg.id}",
+        "to_port": 5001,
+        "type": "ingress"
+      },
+      "alb_to_eks_8000": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/alb_to_eks_8000",
+            "uniqueId": "alb_to_eks_8000"
+          }
+        },
+        "from_port": 8000,
+        "protocol": "tcp",
+        "security_group_id": "${aws_security_group.eks_nodegroup_sg.id}",
+        "source_security_group_id": "${aws_security_group.alb_sg.id}",
+        "to_port": 8000,
+        "type": "ingress"
+      },
+      "alb_to_eks_8080": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/alb_to_eks_8080",
+            "uniqueId": "alb_to_eks_8080"
+          }
+        },
+        "from_port": 8080,
+        "protocol": "tcp",
+        "security_group_id": "${aws_security_group.eks_nodegroup_sg.id}",
+        "source_security_group_id": "${aws_security_group.alb_sg.id}",
+        "to_port": 8080,
+        "type": "ingress"
+      },
+      "alb_to_eks_9000": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/alb_to_eks_9000",
+            "uniqueId": "alb_to_eks_9000"
+          }
+        },
+        "from_port": 9000,
+        "protocol": "tcp",
+        "security_group_id": "${aws_security_group.eks_nodegroup_sg.id}",
+        "source_security_group_id": "${aws_security_group.alb_sg.id}",
+        "to_port": 9000,
+        "type": "ingress"
+      },
+      "alb_to_eks_9999": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/alb_to_eks_9999",
+            "uniqueId": "alb_to_eks_9999"
+          }
+        },
+        "from_port": 9999,
+        "protocol": "tcp",
+        "security_group_id": "${aws_security_group.eks_nodegroup_sg.id}",
+        "source_security_group_id": "${aws_security_group.alb_sg.id}",
+        "to_port": 9999,
+        "type": "ingress"
+      },
+      "cluster_to_nodes": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/cluster_to_nodes",
+            "uniqueId": "cluster_to_nodes"
+          }
+        },
+        "from_port": 0,
+        "protocol": "-1",
+        "security_group_id": "${aws_security_group.eks_nodegroup_sg.id}",
+        "source_security_group_id": "${aws_security_group.eks_cluster_sg.id}",
+        "to_port": 65535,
+        "type": "ingress"
+      },
+      "nodes_http_egress": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/nodes_http_egress",
+            "uniqueId": "nodes_http_egress"
+          }
+        },
+        "cidr_blocks": [
+          "0.0.0.0/0"
+        ],
+        "from_port": 80,
+        "protocol": "tcp",
+        "security_group_id": "${aws_security_group.eks_nodegroup_sg.id}",
+        "to_port": 80,
+        "type": "egress"
+      },
+      "nodes_https_egress": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/nodes_https_egress",
+            "uniqueId": "nodes_https_egress"
+          }
+        },
+        "cidr_blocks": [
+          "0.0.0.0/0"
+        ],
+        "from_port": 443,
+        "protocol": "tcp",
+        "security_group_id": "${aws_security_group.eks_nodegroup_sg.id}",
+        "to_port": 443,
+        "type": "egress"
+      },
+      "nodes_internal": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/nodes_internal",
+            "uniqueId": "nodes_internal"
+          }
+        },
+        "from_port": 0,
+        "protocol": "-1",
+        "security_group_id": "${aws_security_group.eks_nodegroup_sg.id}",
+        "source_security_group_id": "${aws_security_group.eks_nodegroup_sg.id}",
+        "to_port": 65535,
+        "type": "ingress"
+      },
+      "nodes_to_cluster": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/nodes_to_cluster",
+            "uniqueId": "nodes_to_cluster"
+          }
+        },
+        "from_port": 0,
+        "protocol": "-1",
+        "security_group_id": "${aws_security_group.eks_nodegroup_sg.id}",
+        "source_security_group_id": "${aws_security_group.eks_cluster_sg.id}",
+        "to_port": 65535,
+        "type": "egress"
+      },
+      "rds_from_eks": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/rds_from_eks",
+            "uniqueId": "rds_from_eks"
+          }
+        },
+        "from_port": 5432,
+        "protocol": "tcp",
+        "security_group_id": "${aws_security_group.rds_sg.id}",
+        "source_security_group_id": "${aws_security_group.eks_nodegroup_sg.id}",
+        "to_port": 5432,
+        "type": "ingress"
+      },
+      "vpc_endpoints_https": {
+        "//": {
+          "metadata": {
+            "path": "SecurityStack/vpc_endpoints_https",
+            "uniqueId": "vpc_endpoints_https"
+          }
+        },
+        "from_port": 443,
+        "protocol": "tcp",
+        "security_group_id": "${aws_security_group.vpc_endpoints_sg.id}",
+        "source_security_group_id": "${aws_security_group.eks_nodegroup_sg.id}",
+        "to_port": 443,
+        "type": "ingress"
+      }
+    }
+  },
+  "terraform": {
+    "backend": {
+      "local": {
+        "path": "/Users/ubaid/Work/opsphere/stackAi/supabase-aws-cdktf/terraform.SecurityStack.tfstate"
+      }
+    },
+    "required_providers": {
+      "aws": {
+        "source": "aws",
+        "version": "6.11.0"
+      }
+    }
+  }
+}

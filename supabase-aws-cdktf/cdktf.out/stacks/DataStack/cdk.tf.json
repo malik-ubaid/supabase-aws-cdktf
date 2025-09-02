@@ -1,0 +1,380 @@
+{
+  "//": {
+    "metadata": {
+      "backend": "local",
+      "stackName": "DataStack",
+      "version": "0.21.0"
+    },
+    "outputs": {
+      "DataStack": {
+        "rds_database_name": "rds_database_name",
+        "rds_endpoint": "rds_endpoint",
+        "rds_instance_id": "rds_instance_id",
+        "rds_port": "rds_port",
+        "s3_bucket_arn": "s3_bucket_arn",
+        "s3_bucket_domain_name": "s3_bucket_domain_name",
+        "s3_bucket_name": "s3_bucket_name",
+        "secrets_manager_secret_arn": "secrets_manager_secret_arn",
+        "secrets_manager_secret_name": "secrets_manager_secret_name"
+      }
+    }
+  },
+  "data": {
+    "aws_caller_identity": {
+      "current": {
+        "//": {
+          "metadata": {
+            "path": "DataStack/current",
+            "uniqueId": "current"
+          }
+        }
+      }
+    },
+    "terraform_remote_state": {
+      "cross-stack-reference-input-NetworkStack": {
+        "backend": "local",
+        "config": {
+          "path": "/Users/ubaid/Work/opsphere/stackAi/supabase-aws-cdktf/terraform.NetworkStack.tfstate"
+        },
+        "workspace": "${terraform.workspace}"
+      },
+      "cross-stack-reference-input-SecurityStack": {
+        "backend": "local",
+        "config": {
+          "path": "/Users/ubaid/Work/opsphere/stackAi/supabase-aws-cdktf/terraform.SecurityStack.tfstate"
+        },
+        "workspace": "${terraform.workspace}"
+      }
+    }
+  },
+  "output": {
+    "rds_database_name": {
+      "value": "${aws_db_instance.postgres_db.db_name}"
+    },
+    "rds_endpoint": {
+      "value": "${aws_db_instance.postgres_db.endpoint}"
+    },
+    "rds_instance_id": {
+      "value": "${aws_db_instance.postgres_db.id}"
+    },
+    "rds_port": {
+      "value": "${aws_db_instance.postgres_db.port}"
+    },
+    "s3_bucket_arn": {
+      "value": "${aws_s3_bucket.storage_bucket.arn}"
+    },
+    "s3_bucket_domain_name": {
+      "value": "${aws_s3_bucket.storage_bucket.bucket_domain_name}"
+    },
+    "s3_bucket_name": {
+      "value": "${aws_s3_bucket.storage_bucket.bucket}"
+    },
+    "secrets_manager_secret_arn": {
+      "value": "${aws_secretsmanager_secret.supabase_secrets.arn}"
+    },
+    "secrets_manager_secret_name": {
+      "value": "${aws_secretsmanager_secret.supabase_secrets.name}"
+    }
+  },
+  "provider": {
+    "aws": [
+      {
+        "region": "us-east-1"
+      }
+    ],
+    "random": [
+      {
+      }
+    ]
+  },
+  "resource": {
+    "aws_db_instance": {
+      "postgres_db": {
+        "//": {
+          "metadata": {
+            "path": "DataStack/postgres_db",
+            "uniqueId": "postgres_db"
+          }
+        },
+        "allocated_storage": 20,
+        "backup_retention_period": 1,
+        "backup_window": "03:00-04:00",
+        "db_name": "postgres",
+        "db_subnet_group_name": "${data.terraform_remote_state.cross-stack-reference-input-NetworkStack.outputs.cross-stack-output-aws_db_subnet_groupdb_subnet_groupname}",
+        "deletion_protection": false,
+        "enabled_cloudwatch_logs_exports": [
+          "postgresql",
+          "upgrade"
+        ],
+        "engine": "postgres",
+        "engine_version": "15.7",
+        "final_snapshot_identifier": "supabase-postgres-dev-final-snapshot",
+        "identifier": "supabase-postgres-dev",
+        "instance_class": "db.t4g.micro",
+        "maintenance_window": "sun:04:00-sun:05:00",
+        "monitoring_interval": 60,
+        "monitoring_role_arn": "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/rds-monitoring-role",
+        "multi_az": false,
+        "parameter_group_name": "${aws_db_parameter_group.postgres_params.name}",
+        "password": "${random_password.postgres_password.result}",
+        "port": 5432,
+        "publicly_accessible": false,
+        "skip_final_snapshot": true,
+        "storage_encrypted": true,
+        "storage_type": "gp2",
+        "tags": {
+          "Environment": "development",
+          "ManagedBy": "CDKTF",
+          "Name": "supabase-postgres-dev",
+          "Owner": "DevOps",
+          "Project": "supabase",
+          "Purpose": "supabase-database"
+        },
+        "username": "postgres",
+        "vpc_security_group_ids": [
+          "${data.terraform_remote_state.cross-stack-reference-input-SecurityStack.outputs.cross-stack-output-aws_security_grouprds_sgid}"
+        ]
+      }
+    },
+    "aws_db_parameter_group": {
+      "postgres_params": {
+        "//": {
+          "metadata": {
+            "path": "DataStack/postgres_params",
+            "uniqueId": "postgres_params"
+          }
+        },
+        "description": "PostgreSQL parameter group optimized for Supabase",
+        "family": "postgres15",
+        "name": "supabase-postgres-dev",
+        "parameter": [
+          {
+            "name": "shared_preload_libraries",
+            "value": "pg_cron,pg_net,pgsodium,pg_graphql,pg_stat_statements,auto_explain"
+          },
+          {
+            "name": "cron.database_name",
+            "value": "postgres"
+          },
+          {
+            "name": "pgsodium.getkey_script",
+            "value": "/etc/postgresql-custom/pgsodium_getkey.sh"
+          },
+          {
+            "name": "log_statement",
+            "value": "mod"
+          },
+          {
+            "name": "log_min_duration_statement",
+            "value": "1000"
+          }
+        ],
+        "tags": {
+          "Environment": "development",
+          "ManagedBy": "CDKTF",
+          "Name": "supabase-postgres-dev",
+          "Owner": "DevOps",
+          "Project": "supabase"
+        }
+      }
+    },
+    "aws_s3_bucket": {
+      "storage_bucket": {
+        "//": {
+          "metadata": {
+            "path": "DataStack/storage_bucket",
+            "uniqueId": "storage_bucket"
+          }
+        },
+        "bucket": "supabase-storage-dev-${data.aws_caller_identity.current.account_id}",
+        "tags": {
+          "Environment": "development",
+          "ManagedBy": "CDKTF",
+          "Name": "supabase-storage-dev-${data.aws_caller_identity.current.account_id}",
+          "Owner": "DevOps",
+          "Project": "supabase",
+          "Purpose": "supabase-storage"
+        }
+      }
+    },
+    "aws_s3_bucket_cors_configuration": {
+      "storage_bucket_cors": {
+        "//": {
+          "metadata": {
+            "path": "DataStack/storage_bucket_cors",
+            "uniqueId": "storage_bucket_cors"
+          }
+        },
+        "bucket": "${aws_s3_bucket.storage_bucket.id}",
+        "cors_rule": [
+          {
+            "allowed_headers": [
+              "*"
+            ],
+            "allowed_methods": [
+              "GET",
+              "PUT",
+              "POST",
+              "DELETE",
+              "HEAD"
+            ],
+            "allowed_origins": [
+              "*"
+            ],
+            "expose_headers": [
+              "ETag"
+            ],
+            "max_age_seconds": 3000
+          }
+        ]
+      }
+    },
+    "aws_s3_bucket_public_access_block": {
+      "storage_bucket_pab": {
+        "//": {
+          "metadata": {
+            "path": "DataStack/storage_bucket_pab",
+            "uniqueId": "storage_bucket_pab"
+          }
+        },
+        "block_public_acls": true,
+        "block_public_policy": true,
+        "bucket": "${aws_s3_bucket.storage_bucket.id}",
+        "ignore_public_acls": true,
+        "restrict_public_buckets": true
+      }
+    },
+    "aws_s3_bucket_server_side_encryption_configuration": {
+      "storage_bucket_encryption": {
+        "//": {
+          "metadata": {
+            "path": "DataStack/storage_bucket_encryption",
+            "uniqueId": "storage_bucket_encryption"
+          }
+        },
+        "bucket": "${aws_s3_bucket.storage_bucket.id}",
+        "rule": [
+          {
+          }
+        ]
+      }
+    },
+    "aws_secretsmanager_secret": {
+      "supabase_secrets": {
+        "//": {
+          "metadata": {
+            "path": "DataStack/supabase_secrets",
+            "uniqueId": "supabase_secrets"
+          }
+        },
+        "description": "Supabase configuration secrets",
+        "kms_key_id": "alias/aws/secretsmanager",
+        "name": "supabase-secrets-dev",
+        "tags": {
+          "Environment": "development",
+          "ManagedBy": "CDKTF",
+          "Name": "supabase-secrets-dev",
+          "Owner": "DevOps",
+          "Project": "supabase",
+          "Purpose": "supabase-configuration"
+        }
+      }
+    },
+    "aws_secretsmanager_secret_version": {
+      "supabase_secrets_version": {
+        "//": {
+          "metadata": {
+            "path": "DataStack/supabase_secrets_version",
+            "uniqueId": "supabase_secrets_version"
+          }
+        },
+        "secret_id": "${aws_secretsmanager_secret.supabase_secrets.id}",
+        "secret_string": "{\n  \"jwt_secret\": \"${random_password.jwt_secret.result}\",\n  \"anon_key\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN1cGFiYXNlIiwicm9sZSI6ImFub24iLCJpYXQiOjE2NDUxOTI4NzIsImV4cCI6MTk2MDc2ODg3Mn0.${random_uuid.anon_key_uuid.result}\",\n  \"service_key\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN1cGFiYXNlIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTY0NTE5Mjg3MiwiZXhwIjoxOTYwNzY4ODcyfQ.${random_uuid.service_key_uuid.result}\",\n  \"postgres_password\": \"${random_password.postgres_password.result}\",\n  \"postgres_username\": \"postgres\",\n  \"postgres_database\": \"postgres\",\n  \"postgres_host\": \"${aws_db_instance.postgres_db.endpoint}\",\n  \"postgres_port\": \"5432\",\n  \"dashboard_username\": \"admin\",\n  \"dashboard_password\": \"${random_password.dashboard_password.result}\",\n  \"s3_bucket\": \"${aws_s3_bucket.storage_bucket.bucket}\",\n  \"s3_region\": \"us-east-1\",\n  \"api_external_url\": \"https://supabase-dev.example.com\",\n  \"supabase_public_url\": \"https://supabase-dev.example.com\"\n}"
+      }
+    },
+    "random_password": {
+      "dashboard_password": {
+        "//": {
+          "metadata": {
+            "path": "DataStack/dashboard_password",
+            "uniqueId": "dashboard_password"
+          }
+        },
+        "length": 24,
+        "lower": true,
+        "min_lower": 2,
+        "min_numeric": 2,
+        "min_special": 1,
+        "min_upper": 2,
+        "numeric": true,
+        "special": true,
+        "upper": true
+      },
+      "jwt_secret": {
+        "//": {
+          "metadata": {
+            "path": "DataStack/jwt_secret",
+            "uniqueId": "jwt_secret"
+          }
+        },
+        "length": 64,
+        "lower": true,
+        "numeric": true,
+        "special": false,
+        "upper": true
+      },
+      "postgres_password": {
+        "//": {
+          "metadata": {
+            "path": "DataStack/postgres_password",
+            "uniqueId": "postgres_password"
+          }
+        },
+        "length": 32,
+        "lower": true,
+        "min_lower": 2,
+        "min_numeric": 2,
+        "min_special": 2,
+        "min_upper": 2,
+        "numeric": true,
+        "special": true,
+        "upper": true
+      }
+    },
+    "random_uuid": {
+      "anon_key_uuid": {
+        "//": {
+          "metadata": {
+            "path": "DataStack/anon_key_uuid",
+            "uniqueId": "anon_key_uuid"
+          }
+        }
+      },
+      "service_key_uuid": {
+        "//": {
+          "metadata": {
+            "path": "DataStack/service_key_uuid",
+            "uniqueId": "service_key_uuid"
+          }
+        }
+      }
+    }
+  },
+  "terraform": {
+    "backend": {
+      "local": {
+        "path": "/Users/ubaid/Work/opsphere/stackAi/supabase-aws-cdktf/terraform.DataStack.tfstate"
+      }
+    },
+    "required_providers": {
+      "aws": {
+        "source": "aws",
+        "version": "6.11.0"
+      },
+      "random": {
+        "source": "hashicorp/random",
+        "version": "3.7.2"
+      }
+    }
+  }
+}

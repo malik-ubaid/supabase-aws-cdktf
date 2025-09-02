@@ -1,0 +1,54 @@
+{
+  "stacks": {
+    "DataStack": {
+      "annotations": [
+      ],
+      "constructPath": "DataStack",
+      "dependencies": [
+        "NetworkStack",
+        "SecurityStack"
+      ],
+      "name": "DataStack",
+      "stackMetadataPath": "stacks/DataStack/metadata.json",
+      "synthesizedStackPath": "stacks/DataStack/cdk.tf.json",
+      "workingDirectory": "stacks/DataStack"
+    },
+    "EksStack": {
+      "annotations": [
+      ],
+      "constructPath": "EksStack",
+      "dependencies": [
+        "SecurityStack",
+        "NetworkStack"
+      ],
+      "name": "EksStack",
+      "stackMetadataPath": "stacks/EksStack/metadata.json",
+      "synthesizedStackPath": "stacks/EksStack/cdk.tf.json",
+      "workingDirectory": "stacks/EksStack"
+    },
+    "NetworkStack": {
+      "annotations": [
+      ],
+      "constructPath": "NetworkStack",
+      "dependencies": [
+      ],
+      "name": "NetworkStack",
+      "stackMetadataPath": "stacks/NetworkStack/metadata.json",
+      "synthesizedStackPath": "stacks/NetworkStack/cdk.tf.json",
+      "workingDirectory": "stacks/NetworkStack"
+    },
+    "SecurityStack": {
+      "annotations": [
+      ],
+      "constructPath": "SecurityStack",
+      "dependencies": [
+        "NetworkStack"
+      ],
+      "name": "SecurityStack",
+      "stackMetadataPath": "stacks/SecurityStack/metadata.json",
+      "synthesizedStackPath": "stacks/SecurityStack/cdk.tf.json",
+      "workingDirectory": "stacks/SecurityStack"
+    }
+  },
+  "version": "0.21.0"
+}
